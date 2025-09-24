@@ -70,7 +70,7 @@ def test_integer_perfect_recon():
 def test_float32_input():
     # Check that an float32 input is correctly output as float32
     Yl, Yh = dtwavexfm(np.array([1,2,3,4]).astype(np.float32))
-    assert np.issubsctype(Yl.dtype, np.float32)
-    assert np.all(list(np.issubsctype(x.dtype, np.complex64) for x in Yh))
+    assert np.issubdtype(Yl.dtype, np.float32)
+    assert np.all(list(np.issubdtype(x.dtype, np.complex64) for x in Yh))
 
 # vim:sw=4:sts=4:et
