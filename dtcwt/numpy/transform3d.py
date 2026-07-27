@@ -545,7 +545,8 @@ def cube2c(y):
     """
 
     # TODO: check this scaling
-    j2 = 0.5 * np.array([1, 1j])
+    complex_dtype = appropriate_complex_type_for(y)
+    j2 = np.array([0.5, 0.5j], dtype=complex_dtype)
 
     # This is taken from:
     # Efficient Registration of Nonrigid 3-D Bodies, Huizhong Chen, and Nick Kingsbury, 2012

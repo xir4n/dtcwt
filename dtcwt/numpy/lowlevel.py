@@ -67,7 +67,7 @@ def colfilter(X, h):
 
     r, c = X.shape
     m = h.shape[0]
-    m2 = np.fix(m*0.5)
+    m2 = np.trunc(m*0.5)
 
     # Symmetrically extend with repeat of end samples.
     # Use 'reflect' so r < m2 works OK.
@@ -125,7 +125,7 @@ def coldfilt(X, ha, hb):
         raise ValueError('Lengths of ha and hb must be even')
 
     m = ha.shape[0]
-    m2 = np.fix(m*0.5)
+    m2 = np.trunc(m*0.5)
 
     # Set up vector for symmetric extension of X with repeated end samples.
     xe = reflect(np.arange(-m, r+m), -0.5, r-0.5)
@@ -196,7 +196,7 @@ def colifilt(X, ha, hb):
         raise ValueError('Lengths of ha and hb must be even')
 
     m = ha.shape[0]
-    m2 = np.fix(m*0.5)
+    m2 = np.trunc(m*0.5)
 
     Y = np.zeros((r*2,c), dtype=X.dtype)
     if not np.any(np.nonzero(X[:])[0]):

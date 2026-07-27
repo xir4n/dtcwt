@@ -5,12 +5,12 @@ from six.moves import xrange
 from dtcwt.utils import *
 
 def test_complex_type_for_complex():
-    assert np.issubsctype(appropriate_complex_type_for(np.zeros((2,3), np.complex64)), np.complex64)
-    assert np.issubsctype(appropriate_complex_type_for(np.zeros((2,3), np.complex128)), np.complex128)
+    assert np.issubdtype(appropriate_complex_type_for(np.zeros((2,3), np.complex64)), np.complex64)
+    assert np.issubdtype(appropriate_complex_type_for(np.zeros((2,3), np.complex128)), np.complex128)
 
 def test_complex_type_for_float():
-    assert np.issubsctype(appropriate_complex_type_for(np.zeros((2,3), np.float32)), np.complex64)
-    assert np.issubsctype(appropriate_complex_type_for(np.zeros((2,3), np.float64)), np.complex128)
+    assert np.issubdtype(appropriate_complex_type_for(np.zeros((2,3), np.float32)), np.complex64)
+    assert np.issubdtype(appropriate_complex_type_for(np.zeros((2,3), np.float64)), np.complex128)
 
 def test_draw_circ():
     c = drawcirc(20, 4, -4, -5, 50)

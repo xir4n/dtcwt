@@ -137,7 +137,7 @@ class Transform1d(object):
         a = len(Yh) # No of levels.
 
         if gain_mask is None:
-            gain_mask = np.ones(a) # Default gain_mask.
+            gain_mask = np.ones(a, dtype=Yl.dtype) # Default gain_mask.
 
         # Try to load coefficients if biort is a string parameter
         try:
