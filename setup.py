@@ -40,6 +40,7 @@ setup(
     extras_require={
         'docs': [ 'sphinx', 'docutils', 'matplotlib', 'ipython', ],
         'opencl': [ 'pyopencl', ],
+        'torch': [ 'torch', ],
     },
 
     tests_require=[ 'coverage', 'pytest<8,>=7'],
