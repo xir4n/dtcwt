@@ -122,6 +122,10 @@ with permission_ from Rich Wareham.
 
 Changes
 ```````
+0.15.0
+''''''
+
+* Add support for pytorch 2.0.
 
 0.14.0
 ''''''
