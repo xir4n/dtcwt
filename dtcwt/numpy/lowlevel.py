@@ -6,6 +6,16 @@ import numpy as np
 from six.moves import xrange
 from dtcwt.utils import as_column_vector, asfarray, appropriate_complex_type_for, reflect
 
+try:
+    from dtcwt._native import (coldfilt as _native_coldfilt,
+                               colifilt as _native_colifilt,
+                               valid_convolve as _native_valid_convolve)
+except ImportError:
+    _native_valid_convolve = None
+    _native_coldfilt = None
+    _native_colifilt = None
+    _native_valid_convolve = None
+
 def _centered(arr, newsize):
     # Return the center newsize portion of the array.
     # (Shamelessly cribbed from scipy.)
@@ -29,6 +39,14 @@ def _column_convolve(X, h):
     We assume that h is small and so direct convolution is the most efficient.
 
     """
+    # The native kernel removes the Python tap loop. Keep the old path as a
+    # source-only fallback when the optional extension is not built.
+    if (_native_valid_convolve is not None and
+            X.dtype in (np.dtype('float32'), np.dtype('float64')) and
+            h.dtype in (np.dtype('float32'), np.dtype('float64'))):
+        h_native = np.asarray(h).reshape(-1).astype(X.dtype, copy=False)
+        return _native_valid_convolve(np.ascontiguousarray(X), h_native)
+
     Xshape = np.asanyarray(X.shape)
     h = h.flatten().astype(X.dtype)
     h_size = h.shape[0]
@@ -127,6 +145,11 @@ def coldfilt(X, ha, hb):
     m = ha.shape[0]
     m2 = np.trunc(m*0.5)
 
+    if (_native_coldfilt is not None and X.dtype in (np.dtype('float32'), np.dtype('float64')) and
+            ha.dtype == X.dtype and hb.dtype == X.dtype):
+        positive = bool(np.sum(ha * hb) > 0)
+        return _native_coldfilt(X, ha, hb, positive)
+
     # Set up vector for symmetric extension of X with repeated end samples.
     xe = reflect(np.arange(-m, r+m), -0.5, r-0.5)
 
@@ -197,6 +220,11 @@ def colifilt(X, ha, hb):
 
     m = ha.shape[0]
     m2 = np.trunc(m*0.5)
+
+    if (_native_colifilt is not None and X.dtype in (np.dtype('float32'), np.dtype('float64')) and
+            ha.dtype == X.dtype and hb.dtype == X.dtype):
+        positive = bool(np.sum(ha * hb) > 0)
+        return _native_colifilt(X, ha, hb, positive)
 
     Y = np.zeros((r*2,c), dtype=X.dtype)
     if not np.any(np.nonzero(X[:])[0]):

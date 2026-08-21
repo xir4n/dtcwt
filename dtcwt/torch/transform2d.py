@@ -5,7 +5,8 @@ from torch import nn
 from dtcwt.coeffs import biort as load_biort, qshift as load_qshift
 from dtcwt.defaults import DEFAULT_BIORT, DEFAULT_QSHIFT
 from .common import Pyramid
-from .lowlevel import coldfilt, colfilter, colifilt
+from .lowlevel import (coldfilt, coldfilt_pair, colfilter, colfilter_add,
+                        colfilter_pair, colifilt, colifilt_add)
 
 
 def _as_bchw(x):
@@ -87,8 +88,8 @@ class Transform2d(nn.Module):
         if nlevels == 0:
             return Pyramid(_restore(x, ndim), (), () if include_scale else None)
         h0o, h1o = self._f("h0o", x), self._f("h1o", x)
-        lo = _transpose(colfilter(x, h0o))
-        hi = _transpose(colfilter(x, h1o))
+        lo, hi = colfilter_pair(x, h0o, h1o)
+        lo, hi = _transpose(lo), _transpose(hi)
         lolo = _transpose(colfilter(lo, h0o))
         highpasses, scales = [], []
         bands = x.new_empty(0)
@@ -107,8 +108,9 @@ class Transform2d(nn.Module):
                 lolo = torch.cat((lolo[..., :, :1], lolo, lolo[..., :, -1:]), -1)
             h0a, h0b = self._f("h0a", x), self._f("h0b", x)
             h1a, h1b = self._f("h1a", x), self._f("h1b", x)
-            lo = _transpose(coldfilt(lolo, h0b, h0a, self._positive["h0"]))
-            hi = _transpose(coldfilt(lolo, h1b, h1a, self._positive["h1"]))
+            lo, hi = coldfilt_pair(lolo, h0b, h0a, h1b, h1a,
+                                   self._positive["h0"], self._positive["h1"])
+            lo, hi = _transpose(lo), _transpose(hi)
             lolo = _transpose(coldfilt(lo, h0b, h0a, self._positive["h0"]))
             bands = torch.empty(x.shape[0], x.shape[1], 6, lolo.shape[-2] // 2, lolo.shape[-1] // 2, device=x.device, dtype=complex_dtype)
             bands[:, :, [0, 5]] = q2c(_transpose(coldfilt(hi, h0b, h0a, self._positive["h0"])))
@@ -140,9 +142,13 @@ class Transform2d(nn.Module):
             hh = c2q(band[:, :, [1, 4]], gain[[1, 4], level])
             g0a, g0b = self._f("g0a", z), self._f("g0b", z)
             g1a, g1b = self._f("g1a", z), self._f("g1b", z)
-            y1 = colifilt(z, g0b, g0a, self._positive["g0"]) + colifilt(lh, g1b, g1a, self._positive["g1"])
-            y2 = colifilt(hl, g0b, g0a, self._positive["g0"]) + colifilt(hh, g1b, g1a, self._positive["g1"])
-            z = _transpose(colifilt(_transpose(y1), g0b, g0a, self._positive["g0"]) + colifilt(_transpose(y2), g1b, g1a, self._positive["g1"]))
+            y1 = colifilt_add(z, lh, g0b, g0a, g1b, g1a,
+                              self._positive["g0"], self._positive["g1"])
+            y2 = colifilt_add(hl, hh, g0b, g0a, g1b, g1a,
+                              self._positive["g0"], self._positive["g1"])
+            z = _transpose(colifilt_add(_transpose(y1), _transpose(y2),
+                                        g0b, g0a, g1b, g1a,
+                                        self._positive["g0"], self._positive["g1"]))
             target = (highs[level - 1].shape[-2] * 2, highs[level - 1].shape[-1] * 2)
             if z.shape[-2] != target[0]: z = z[..., 1:-1, :]
             if z.shape[-1] != target[1]: z = z[..., :, 1:-1]
@@ -151,7 +157,7 @@ class Transform2d(nn.Module):
         hl = c2q(band[:, :, [2, 3]], gain[[2, 3], 0])
         hh = c2q(band[:, :, [1, 4]], gain[[1, 4], 0])
         g0o, g1o = self._f("g0o", z), self._f("g1o", z)
-        y1 = colfilter(z, g0o) + colfilter(lh, g1o)
-        y2 = colfilter(hl, g0o) + colfilter(hh, g1o)
-        z = _transpose(colfilter(_transpose(y1), g0o) + colfilter(_transpose(y2), g1o))
+        y1 = colfilter_add(z, lh, g0o, g1o)
+        y2 = colfilter_add(hl, hh, g0o, g1o)
+        z = _transpose(colfilter_add(_transpose(y1), _transpose(y2), g0o, g1o))
         return _restore(z, ndim)
