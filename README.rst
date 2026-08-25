@@ -69,6 +69,31 @@ may verify the code works on your system::
 
 This will also write test-coverage information to the ``cover/`` directory.
 
+PyTorch backend
+```````````````
+
+Install the optional PyTorch dependency and use the batched 2-D backend::
+
+    $ pip install ".[torch]"
+
+    import torch
+    from dtcwt.torch import Transform1d, Transform2d, Transform3d
+
+    images = torch.randn(8, 3, 512, 512, device="cuda")
+    transform = Transform2d().cuda().float()
+    pyramid = transform(images, nlevels=3)
+    reconstructed = transform.inverse(pyramid)
+
+The 1-D, 2-D and 3-D backends accept unbatched, channel-first and batched
+channel-first tensors. The 2-D and 3-D highpasses have 6 and 28 directional
+subbands respectively. All backends keep filters as module buffers, support CPU
+and CUDA, preserve float32/float64 precision and are differentiable end-to-end.
+The 3-D backend also supports custom even-length level-1 filter banks using a
+dedicated vectorised extension path. Use ``torch.inference_mode()`` when
+gradients are not needed. A reproducible throughput test is available as::
+
+    $ python scripts/benchmark_torch.py --dimension 2 --device cuda --batch 8 --size 512
+
 Further documentation
 `````````````````````
 
@@ -97,6 +122,10 @@ with permission_ from Rich Wareham.
 
 Changes
 ```````
+0.15.0
+''''''
+
+* Add support for pytorch 2.0.
 
 0.14.0
 ''''''

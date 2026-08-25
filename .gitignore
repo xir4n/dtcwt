@@ -13,6 +13,7 @@ dist
 cover
 .coverage
 .tox
+.venv*
 
 # Editor backup files
 .*.swp

@@ -239,7 +239,7 @@ def solvetransform(Qtilde_vec):
     # we get a LinAlgError, we assume that we need to fall-back to a NumPy 1.7
     # approach which is *significantly* slower.
     try:
-        rv = np.linalg.solve(Q, -q)
+        rv = np.linalg.solve(Q, -q[..., np.newaxis])[..., 0]
     except np.linalg.LinAlgError:
         # Try the slower fallback
         rv = np.zeros(Qtilde_vec.shape[:-1] + (6,))
@@ -435,11 +435,13 @@ def _boxfilter(X, kernel_size):
 
         for delta in xrange(1, 1+(kernel_size-1)//2):
             slices[axis_idx] = dtcwt.utils.reflect(
-                    np.arange(X.shape[axis_idx]) + delta, -0.5, X.shape[axis_idx]-0.5)
-            out = out + X[slices]
+                    np.arange(X.shape[axis_idx]) + delta, -0.5,
+                    X.shape[axis_idx]-0.5).astype(np.intp)
+            out = out + X[tuple(slices)]
             slices[axis_idx] = dtcwt.utils.reflect(
-                    np.arange(X.shape[axis_idx]) - delta, -0.5, X.shape[axis_idx]-0.5)
-            out = out + X[slices]
+                    np.arange(X.shape[axis_idx]) - delta, -0.5,
+                    X.shape[axis_idx]-0.5).astype(np.intp)
+            out = out + X[tuple(slices)]
 
         X = out / kernel_size
 

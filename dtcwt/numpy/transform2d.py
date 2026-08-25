@@ -162,24 +162,24 @@ class Transform2d(object):
         Yl = LoLo
 
         if initial_row_extend == 1 and initial_col_extend == 1:
-            logging.warn('The image entered is now a {0} NOT a {1}.'.format(
+            logging.warning('The image entered is now a {0} NOT a {1}.'.format(
                 'x'.join(list(str(s) for s in extended_size)),
                 'x'.join(list(str(s) for s in original_size))))
-            logging.warn(
+            logging.warning(
                 'The bottom row and rightmost column have been duplicated, prior to decomposition.')
 
         if initial_row_extend == 1 and initial_col_extend == 0:
-            logging.warn('The image entered is now a {0} NOT a {1}.'.format(
+            logging.warning('The image entered is now a {0} NOT a {1}.'.format(
                 'x'.join(list(str(s) for s in extended_size)),
                 'x'.join(list(str(s) for s in original_size))))
-            logging.warn(
+            logging.warning(
                 'The bottom row has been duplicated, prior to decomposition.')
 
         if initial_row_extend == 0 and initial_col_extend == 1:
-            logging.warn('The image entered is now a {0} NOT a {1}.'.format(
+            logging.warning('The image entered is now a {0} NOT a {1}.'.format(
                 'x'.join(list(str(s) for s in extended_size)),
                 'x'.join(list(str(s) for s in original_size))))
-            logging.warn(
+            logging.warning(
                 'The rightmost column has been duplicated, prior to decomposition.')
 
         if include_scale:
@@ -212,7 +212,7 @@ class Transform2d(object):
         a = len(Yh) # No of levels.
 
         if gain_mask is None:
-            gain_mask = np.ones((6,a)) # Default gain_mask.
+            gain_mask = np.ones((6,a), dtype=Yl.dtype) # Default gain_mask.
 
         gain_mask = np.array(gain_mask)
 

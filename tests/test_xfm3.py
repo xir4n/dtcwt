@@ -8,7 +8,7 @@ GRID_SIZE=32
 SPHERE_RAD=0.4 * GRID_SIZE
 TOLERANCE = 1e-12
 
-def setup():
+def setup_module():
     global ellipsoid
 
     grid = slice(-(GRID_SIZE>>1), (GRID_SIZE>>1))
@@ -137,17 +137,17 @@ def test_integer_perfect_recon():
 def test_float32_input():
     # Check that an float32 input is correctly output as float32
     Yl, Yh = dtwavexfm3(ellipsoid.astype(np.float32))
-    assert np.issubsctype(Yl.dtype, np.float32)
-    assert np.all(list(np.issubsctype(x.dtype, np.complex64) for x in Yh))
+    assert np.issubdtype(Yl.dtype, np.float32)
+    assert np.all(list(np.issubdtype(x.dtype, np.complex64) for x in Yh))
 
 def test_float32_recon():
     # Check that an float32 input is correctly output as float32
     Yl, Yh = dtwavexfm3(ellipsoid.astype(np.float32))
-    assert np.issubsctype(Yl.dtype, np.float32)
-    assert np.all(list(np.issubsctype(x.dtype, np.complex64) for x in Yh))
+    assert np.issubdtype(Yl.dtype, np.float32)
+    assert np.all(list(np.issubdtype(x.dtype, np.complex64) for x in Yh))
 
     recon = dtwaveifm3(Yl, Yh)
-    assert np.issubsctype(recon.dtype, np.float32)
+    assert np.issubdtype(recon.dtype, np.float32)
 
 def test_level_4_recon_discarding_level_1():
     # Test for non-perfect but reasonable reconstruction

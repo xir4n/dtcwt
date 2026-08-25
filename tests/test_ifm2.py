@@ -7,7 +7,7 @@ import tests.datasets as datasets
 
 TOLERANCE = 1e-12
 
-def setup():
+def setup_module():
     global mandrill, mandrill_crop
     mandrill = datasets.mandrill().astype(np.float64)
     mandrill_crop = mandrill[:233, :301]
@@ -39,11 +39,11 @@ def test_reconstruct_custom_filter():
 def test_float32_input():
     # Check that an float32 input is correctly output as float32
     Yl, Yh = dtwavexfm2(mandrill.astype(np.float32))
-    assert np.issubsctype(Yl.dtype, np.float32)
-    assert np.all(list(np.issubsctype(x.dtype, np.complex64) for x in Yh))
+    assert np.issubdtype(Yl.dtype, np.float32)
+    assert np.all(list(np.issubdtype(x.dtype, np.complex64) for x in Yh))
 
     mandrill_recon = dtwaveifm2(Yl, Yh)
-    assert np.issubsctype(mandrill_recon.dtype, np.float32)
+    assert np.issubdtype(mandrill_recon.dtype, np.float32)
 
 
 # vim:sw=4:sts=4:et
